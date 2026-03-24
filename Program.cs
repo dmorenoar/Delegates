@@ -115,7 +115,7 @@ public class Program
         //Func<Player, int> getScore = p => p.Level * 100;
         Func<string, int> getStringLength = x => x.Length;
 
-        getStringLength("Hello");
+        Console.WriteLine($"Hello té {getStringLength("Hello")} caràcteres");
 
         //Predicate: representa un mètode que retorna un valor boolean i accepta un paràmetre.
         //S’utilitza quan és necessari determinar si l'argument compleix la condició del delegate. 
@@ -124,7 +124,69 @@ public class Program
 
         Console.WriteLine($"El 10 is even? {isEven(10)}");
 
+        //Delegats genèrics amb mètodes.
+        Console.WriteLine("\n");
+        Console.WriteLine("\nDelegats genèrics amb mètodes");
+        Console.WriteLine("\n");
+
+        Console.WriteLine("Exemple amb Action");
+        DefeatEnemy("Orc", type => Console.WriteLine($"Has derrotat un {type}"));
+        DefeatEnemy("Dragon", type => Console.WriteLine($"Boss {type}"));
+        DefeatEnemy("Dragon", type => ShowKillMonsterMessage(type));
+
+        Console.WriteLine("\n");
+        Console.WriteLine("Exemple amb Func");
+        Console.WriteLine($"Punt al matar un Orc: {CalculateScore("Orc", GetScoreByEnemy)}");
+        Console.WriteLine($"Punt al matar un Bat: {CalculateScore("Bat", enemy => enemy.Length * 10)}");
+
+        Console.WriteLine("\n");
+        Console.WriteLine("Exemple amb Predicate");
+        int itemPrice = 150;
+        Console.WriteLine($"Puc comprar la daga? {CheckBuyItem(100, coins => HasEnoughCoins(coins, itemPrice))}");
+        
+        Console.WriteLine($"Puc comprar la daga? {CheckBuyItem(100, coins => coins >= itemPrice)}");
+
+        CheckBuyItem(100, coins => coins >= 50);   // daga
+        CheckBuyItem(100, coins => coins >= 200);  // espasa
+        CheckBuyItem(100, coins => coins >= 500);  // armadura
+
+        CheckBuyItem(100, coins => coins >= 150);
+        CheckBuyItem(100, coins => coins % 2 == 0); // regla rara
+        CheckBuyItem(100, coins => coins > Random.Shared.Next(50, 200));
+
+        /*Regla d'or: Si no canviaràs el comportament, no necessites un delegate.*/
+
     }
+
+    public static bool CheckBuyItem(int totalCoins, Predicate<int> hasEnoughCoins) => hasEnoughCoins(totalCoins);
+
+    public static bool HasEnoughCoins(int totalCoins, int itemPrice) => totalCoins >= itemPrice;
+        
+    public static int CalculateScore(string enemy, Func<string, int> getScore) => getScore(enemy);
+
+    public static int GetScoreByEnemy(string enemy)
+    {
+        if(enemy == "Orc") return 100;
+        if(enemy == "Dragon") return 500;
+        return 0;
+    }
+
+
+    public static void ShowKillMonsterMessage(string enemy)
+    {
+        Console.WriteLine($"You killed the {enemy}");
+    }
+
+    public static void DefeatEnemy(string enemy, Action<string> action)
+    {
+        action(enemy);
+    }
+
+    public static void DefeatEnemyOldWay(string enemy)
+    {
+        Console.WriteLine(enemy);
+    }
+
 
     public static int GetStringLength(string s)
     {
